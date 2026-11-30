@@ -378,54 +378,51 @@ export default function HomeScreen() {
             {cargando ? (
               <Text style={styles.textoVacio}>Sincronizando con la nube...</Text>
             ) : (
-              productosFiltrados.map((item) => {
+                            productosFiltrados.map((item) => {
                 const esReciente = (Date.now() - item.actualizadoEn) < 12000;
                 const esBorrando = idConfirmandoBorrado === item.id;
-                
-            return (
-              <View key={item.id} style={[styles.tarjetaProducto, esReciente && styles.tarjetaResaltada]}>
-                {editandoId === item.id ? (
-                  <View style={styles.cajaEdicion}>
-                     <TextInput
-                       style={styles.inputEdicion}
-                       value={editNombre}
-                       onChangeText={setEditNombre}
-                       placeholder="Nombre del producto"
-                       placeholderTextColor="#999"
+                return (
+                  <View key={item.id} style={[styles.tarjetaProducto, esReciente && styles.tarjetaResaltada]}>
+                    {editandoId === item.id ? (
+                      <View style={styles.cajaEdicion}>
+                        <TextInput
+                          style={styles.inputEdicion}
+                          value={editNombre}
+                          onChangeText={setEditNombre}
+                          placeholder="Nombre del producto"
+                          placeholderTextColor="#999"
                         />
-                      <TextInput
-                        style={styles.inputEdicion}
-                        value={editCategoria}
-                        onChangeText={setEditCategoria}
-                        placeholder="Categoría"
-                        placeholderTextColor="#999"
+                        <TextInput
+                          style={styles.inputEdicion}
+                          value={editCategoria}
+                          onChangeText={setEditCategoria}
+                          placeholder="Categoría"
+                          placeholderTextColor="#999"
                         />
-                       <TextInput
-                        style={styles.inputEdicion}
-                        value={editPrecio}
-                        onChangeText={setEditPrecio}
-                        placeholder="Precio (ej. 3.50)"
-                        placeholderTextColor="#999"
-                        keyboardType="decimal-pad"
+                        <TextInput
+                          style={styles.inputEdicion}
+                          value={editPrecio}
+                          onChangeText={setEditPrecio}
+                          placeholder="Precio (ej. 3.50)"
+                          placeholderTextColor="#999"
+                          keyboardType="decimal-pad"
                         />
-
-                    <View style={styles.filaBotonesEdicion}>
-                      <TouchableOpacity
-                        style={styles.botonGuardarEdicion}
-                         onPress={() => guardarEdicionProducto(item.id)}
-                      >
-                         <Text style={styles.textoBotonEdicion}>Guardar</Text>
-                         </TouchableOpacity>
-
-                         <TouchableOpacity
+                        <View style={styles.filaBotonesEdicion}>
+                          <TouchableOpacity
+                            style={styles.botonGuardarEdicion}
+                            onPress={() => guardarEdicionProducto(item.id)}
+                          >
+                            <Text style={styles.textoBotonEdicion}>Guardar</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
                             style={styles.botonCancelarEdicion}
                             onPress={cancelarEdicion}
                           >
-                          <Text style={styles.textoBotonCancelar}>Cancelar</Text>
-                        </TouchableOpacity>
-                       </View>
-                    </View>
-                   ) : (
+                            <Text style={styles.textoBotonCancelar}>Cancelar</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ) : (
                       <>
                         <View style={styles.infoProducto}>
                           <View style={styles.filaNombre}>
@@ -455,6 +452,8 @@ export default function HomeScreen() {
                     )}
                   </View>
                 );
+              })
+
             )}
             {!cargando && productosFiltrados.length === 0 && <Text style={styles.textoVacio}>No hay productos.</Text>}
           </>
@@ -559,5 +558,15 @@ const styles = StyleSheet.create({
   textoEliminarAlerta: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   textoVacio: { textAlign: 'center', color: '#64748B', marginTop: 15, fontSize: 14 },
   filaToggleSecciones: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 6 },
-  textoToggleSecciones: { fontSize: 12, color: '#94A3B8', fontWeight: '500' }
+  textoToggleSecciones: { fontSize: 12, color: '#94A3B8', fontWeight: '500' },
+  cajaEdicion: { flex: 1, gap: 8 },
+  inputEdicion: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, fontSize: 14, backgroundColor: '#FFFFFF', color: '#1A1C1E' },
+  filaBotonesEdicion: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  botonGuardarEdicion: { backgroundColor: '#16A34A', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
+  botonCancelarEdicion: { backgroundColor: '#E2E8F0', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
+  textoBotonEdicion: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
+  textoBotonCancelar: { color: '#334155', fontWeight: '600', fontSize: 13 },
+  botonEditar: { paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#EFF6FF', borderRadius: 8, borderWidth: 1, borderColor: '#BFDBFE' },
+  textoEditar: { fontSize: 14 },
+
  });
