@@ -46,6 +46,12 @@ export default function HomeScreen() {
   const [inputNombreTemp, setInputNombreTemp] = useState('');
   const [mostrarSecciones, setMostrarSecciones] = useState(false);
 
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [editNombre, setEditNombre] = useState('');
+  const [editCategoria, setEditCategoria] = useState('');
+  const [editPrecio, setEditPrecio] = useState('');
+
+
   useEffect(() => {
     const unsubscribeProductos = onSnapshot(collection(db, 'productos'), (snapshot) => {
       const listaProductos = snapshot.docs.map(docSnap => ({
@@ -194,7 +200,42 @@ export default function HomeScreen() {
       return a.nombre.localeCompare(b.nombre);
     });
 
-  return (
+  const iniciarEdicion = (item: Producto) => {
+    setEditandoId(item.id);
+    setEditNombre(item.nombre);
+    setEditCategoria(item.categoria);
+    setEditPrecio(String(item.precio));
+  };
+
+  const cancelarEdicion = () => {
+    setEditandoId(null);
+    setEditNombre('');
+    setEditCategoria('');
+    setEditPrecio('');
+  };
+
+  const guardarEdicionProducto = async (id: string) => {
+    const nombreLimpio = editNombre.trim();
+    const categoriaLimpia = editCategoria.trim() || 'General';
+    const precioNumero = parseFloat(editPrecio.replace(',', '.'));
+
+    if (!nombreLimpio) return;
+    if (isNaN(precioNumero) || precioNumero < 0) return;
+
+    try {
+      const refDoc = doc(db, 'productos', id);
+      await updateDoc(refDoc, {
+        nombre: nombreLimpio,
+        categoria: categoriaLimpia,
+        precio: precioNumero,
+      });
+      cancelarEdicion();
+    } catch (error) {
+      console.error('Error al actualizar producto:', error);
+    }
+  };
+
+   return (
     <ScrollView style={styles.contenedor} keyboardShouldPersistTaps="handled">
       <Pressable
         style={{ flex: 1 }}
@@ -340,31 +381,80 @@ export default function HomeScreen() {
               productosFiltrados.map((item) => {
                 const esReciente = (Date.now() - item.actualizadoEn) < 12000;
                 const esBorrando = idConfirmandoBorrado === item.id;
-                return (
-                  <View key={item.id} style={[styles.tarjetaProducto, esReciente && styles.tarjetaResaltada]}>
-                    <View style={styles.infoProducto}>
-                      <View style={styles.filaNombre}>
-                        <Text style={styles.nombreProducto}>{item.nombre}</Text>
-                        {esReciente && <Text style={styles.badgeModificado}>¡Ok!</Text>}
-                      </View>
-                      <Text style={styles.tagCategoria}>{item.categoria}</Text>
-                      <Text style={styles.textoPrecio}>S/. {item.precio.toFixed(2)}</Text>
-                    </View>
-                    <View style={styles.accionesProducto}>
+                
+            return (
+              <View key={item.id} style={[styles.tarjetaProducto, esReciente && styles.tarjetaResaltada]}>
+                {editandoId === item.id ? (
+                  <View style={styles.cajaEdicion}>
+                     <TextInput
+                       style={styles.inputEdicion}
+                       value={editNombre}
+                       onChangeText={setEditNombre}
+                       placeholder="Nombre del producto"
+                       placeholderTextColor="#999"
+                        />
                       <TextInput
-                        style={styles.inputCorto}
-                        keyboardType="numeric"
-                        placeholder="Editar"
+                        style={styles.inputEdicion}
+                        value={editCategoria}
+                        onChangeText={setEditCategoria}
+                        placeholder="Categoría"
                         placeholderTextColor="#999"
-                        onChangeText={(txt) => cambiarPrecio(item.id, txt)}
-                      />
-                      <TouchableOpacity style={[styles.botonEliminar, esBorrando && styles.botonEliminarAlerta]} onPress={() => intentarEliminar(item)}>
-                        <Text style={[styles.textoEliminar, esBorrando && styles.textoEliminarAlerta]}>{esBorrando ? '¿Borrar?' : '🗑️'}</Text>
-                      </TouchableOpacity>
+                        />
+                       <TextInput
+                        style={styles.inputEdicion}
+                        value={editPrecio}
+                        onChangeText={setEditPrecio}
+                        placeholder="Precio (ej. 3.50)"
+                        placeholderTextColor="#999"
+                        keyboardType="decimal-pad"
+                        />
+
+                    <View style={styles.filaBotonesEdicion}>
+                      <TouchableOpacity
+                        style={styles.botonGuardarEdicion}
+                         onPress={() => guardarEdicionProducto(item.id)}
+                      >
+                         <Text style={styles.textoBotonEdicion}>Guardar</Text>
+                         </TouchableOpacity>
+
+                         <TouchableOpacity
+                            style={styles.botonCancelarEdicion}
+                            onPress={cancelarEdicion}
+                          >
+                          <Text style={styles.textoBotonCancelar}>Cancelar</Text>
+                        </TouchableOpacity>
+                       </View>
                     </View>
+                   ) : (
+                      <>
+                        <View style={styles.infoProducto}>
+                          <View style={styles.filaNombre}>
+                            <Text style={styles.nombreProducto}>{item.nombre}</Text>
+                            {esReciente && <Text style={styles.badgeModificado}>¡Ok!</Text>}
+                          </View>
+                          <Text style={styles.tagCategoria}>{item.categoria}</Text>
+                          <Text style={styles.textoPrecio}>S/. {item.precio.toFixed(2)}</Text>
+                        </View>
+                        <View style={styles.accionesProducto}>
+                          <TouchableOpacity
+                            style={styles.botonEditar}
+                            onPress={() => iniciarEdicion(item)}
+                          >
+                            <Text style={styles.textoEditar}>✏️</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={[styles.botonEliminar, esBorrando && styles.botonEliminarAlerta]}
+                            onPress={() => intentarEliminar(item)}
+                          >
+                            <Text style={[styles.textoEliminar, esBorrando && styles.textoEliminarAlerta]}>
+                              {esBorrando ? '¿Borrar?' : '🗑️'}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </>
+                    )}
                   </View>
                 );
-              })
             )}
             {!cargando && productosFiltrados.length === 0 && <Text style={styles.textoVacio}>No hay productos.</Text>}
           </>
