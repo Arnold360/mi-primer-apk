@@ -10,6 +10,8 @@ import {
   deleteDoc, 
   doc 
 } from 'firebase/firestore';
+import { Feather } from '@expo/vector-icons';
+
 
 interface Producto {
   id: string;
@@ -436,9 +438,10 @@ export default function HomeScreen() {
                           <TouchableOpacity
                             style={styles.botonEditar}
                             onPress={() => iniciarEdicion(item)}
-                          >
-                            <Text style={styles.textoEditar}>✏️</Text>
+                             >
+                            <Feather name="sliders" size={15} color="#64748B" />
                           </TouchableOpacity>
+
                           <TouchableOpacity
                             style={[styles.botonEliminar, esBorrando && styles.botonEliminarAlerta]}
                             onPress={() => intentarEliminar(item)}
