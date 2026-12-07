@@ -11,6 +11,8 @@ import {
   doc 
 } from 'firebase/firestore';
 import { Feather } from '@expo/vector-icons';
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebaseConfig'; // ajusta la ruta si está en otro lado
 
 
 interface Producto {
@@ -238,6 +240,11 @@ export default function HomeScreen() {
   };
 
    return (
+
+    <TouchableOpacity onPress={() => signOut(auth)}>
+      <Text>Salir</Text>
+    </TouchableOpacity>
+
     <ScrollView style={styles.contenedor} keyboardShouldPersistTaps="handled">
       <Pressable
         style={{ flex: 1 }}
