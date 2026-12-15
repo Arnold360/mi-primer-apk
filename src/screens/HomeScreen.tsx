@@ -253,6 +253,7 @@ export default function HomeScreen() {
           setIdConfirmandoDefinitivo(null);
         }}
       >
+      </Pressable>
         
         <View style={styles.cajaHeader}>
           {!editandoNombre ? (
