@@ -241,11 +241,12 @@ export default function HomeScreen() {
 
    return (
 
-    <TouchableOpacity onPress={() => signOut(auth)}>
-      <Text>Salir</Text>
-    </TouchableOpacity>
+    
 
     <ScrollView style={styles.contenedor} keyboardShouldPersistTaps="handled">
+      <TouchableOpacity onPress={() => signOut(auth)}>
+        <Text>Salir</Text>
+      </TouchableOpacity>
       <Pressable
         style={{ flex: 1 }}
         onPress={() => {
