@@ -506,8 +506,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <View style={{ height: 40 }} />
-      </Pressable>
+        <View style={{ height: 40 }}/>
     </ScrollView>
   );
 }
