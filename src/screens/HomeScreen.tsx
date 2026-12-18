@@ -1,19 +1,17 @@
 // src/screens/HomeScreen.tsx
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, Pressable } from 'react-native';
-import { db } from '../firebaseConfig';
-import { 
-  collection, 
-  onSnapshot, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
-  doc 
+import { db, auth } from '../firebaseConfig';
+import {
+  collection,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc
 } from 'firebase/firestore';
 import { Feather } from '@expo/vector-icons';
 import { signOut } from 'firebase/auth';
-import { auth } from '../firebaseConfig'; // ajusta la ruta si está en otro lado
-
 
 interface Producto {
   id: string;
@@ -39,7 +37,7 @@ export default function HomeScreen() {
   const [nuevoPrecio, setNuevoPrecio] = useState('');
   const [nuevaCategoria, setNuevaCategoria] = useState<string>('Abarrotes');
   const [busqueda, setBusqueda] = useState('');
-  
+
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>('Todos');
   const [ordenarPor, setOrdenarPor] = useState<CriterioOrden>('nombre');
   const [idConfirmandoBorrado, setIdConfirmandoBorrado] = useState<string | null>(null);
@@ -54,7 +52,6 @@ export default function HomeScreen() {
   const [editNombre, setEditNombre] = useState('');
   const [editCategoria, setEditCategoria] = useState('');
   const [editPrecio, setEditPrecio] = useState('');
-
 
   useEffect(() => {
     const unsubscribeProductos = onSnapshot(collection(db, 'productos'), (snapshot) => {
@@ -232,6 +229,7 @@ export default function HomeScreen() {
         nombre: nombreLimpio,
         categoria: categoriaLimpia,
         precio: precioNumero,
+        actualizadoEn: Date.now(),
       });
       cancelarEdicion();
     } catch (error) {
@@ -239,14 +237,8 @@ export default function HomeScreen() {
     }
   };
 
-   return (
-
-    
-
+  return (
     <ScrollView style={styles.contenedor} keyboardShouldPersistTaps="handled">
-      <TouchableOpacity onPress={() => signOut(auth)}>
-        <Text>Salir</Text>
-      </TouchableOpacity>
       <Pressable
         style={{ flex: 1 }}
         onPress={() => {
@@ -254,8 +246,23 @@ export default function HomeScreen() {
           setIdConfirmandoDefinitivo(null);
         }}
       >
-      
-        
+        <View style={styles.barraSuperiorAuth}>
+          <Text style={styles.textoUsuario} numberOfLines={1}>
+            {auth.currentUser?.email ?? 'Sesión activa'}
+          </Text>
+          <TouchableOpacity
+            style={styles.botonSalir}
+            onPress={() => {
+              setIdConfirmandoBorrado(null);
+              setIdConfirmandoDefinitivo(null);
+              signOut(auth);
+            }}
+          >
+            <Feather name="log-out" size={14} color="#DC2626" />
+            <Text style={styles.textoSalir}>Salir</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.cajaHeader}>
           {!editandoNombre ? (
             <Pressable onLongPress={() => { setInputNombreTemp(nombreBodega); setEditandoNombre(true); }} style={{ width: '100%', alignItems: 'center' }}>
@@ -282,38 +289,43 @@ export default function HomeScreen() {
             </View>
           )}
         </View>
+
         <View style={styles.filaToggleSecciones}>
-          <TouchableOpacity onPress={() => {
-            const siguienteEstado = !mostrarSecciones;
-            setMostrarSecciones(siguienteEstado);
-            if (!siguienteEstado) {
-            setVerPapelera(false);}}}
-              >
-           <Text style={styles.textoToggleSecciones}>
-            {mostrarSecciones ? 'Ocultar secciones' : `Secciones (${papelera.length} en papelera)`}
-           </Text>
+          <TouchableOpacity
+            onPress={() => {
+              const siguienteEstado = !mostrarSecciones;
+              setMostrarSecciones(siguienteEstado);
+              if (!siguienteEstado) {
+                setVerPapelera(false);
+              }
+            }}
+          >
+            <Text style={styles.textoToggleSecciones}>
+              {mostrarSecciones ? 'Ocultar secciones' : `Secciones (${papelera.length} en papelera)`}
+            </Text>
           </TouchableOpacity>
         </View>
 
-      {mostrarSecciones && (
-        <View style={styles.filaSwitchVista}>
-          <TouchableOpacity
-            style={[styles.botonVista, !verPapelera && styles.botonVistaActiva]}
-            onPress={() => setVerPapelera(false)}
-          >
-            <Text style={[styles.textoVista, !verPapelera && styles.textoVistaActiva]}>
-              📦 Inventario ({productos.length})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.botonVista, verPapelera && styles.botonVistaPapeleraActiva]}
-            onPress={() => setVerPapelera(true)}
-          >
-            <Text style={[styles.textoVista, verPapelera && styles.textoVistaActiva]}>
-              🗑️ Papelera ({papelera.length})
-            </Text>
-          </TouchableOpacity>
-        </View>)}
+        {mostrarSecciones && (
+          <View style={styles.filaSwitchVista}>
+            <TouchableOpacity
+              style={[styles.botonVista, !verPapelera && styles.botonVistaActiva]}
+              onPress={() => setVerPapelera(false)}
+            >
+              <Text style={[styles.textoVista, !verPapelera && styles.textoVistaActiva]}>
+                📦 Inventario ({productos.length})
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.botonVista, verPapelera && styles.botonVistaPapeleraActiva]}
+              onPress={() => setVerPapelera(true)}
+            >
+              <Text style={[styles.textoVista, verPapelera && styles.textoVistaActiva]}>
+                🗑️ Papelera ({papelera.length})
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {!verPapelera ? (
           <>
@@ -361,11 +373,11 @@ export default function HomeScreen() {
                 value={busqueda}
                 onChangeText={setBusqueda}
               />
-              
+
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.carruselCategorias}>
                 {categoriasDinamicas.map(cat => (
-                  <TouchableOpacity 
-                    key={cat} 
+                  <TouchableOpacity
+                    key={cat}
                     style={[styles.pestañaCat, categoriaSeleccionada === cat && styles.pestañaCatActiva]}
                     onPress={() => setCategoriaSeleccionada(cat)}
                   >
@@ -389,7 +401,7 @@ export default function HomeScreen() {
             {cargando ? (
               <Text style={styles.textoVacio}>Sincronizando con la nube...</Text>
             ) : (
-                            productosFiltrados.map((item) => {
+              productosFiltrados.map((item) => {
                 const esReciente = (Date.now() - item.actualizadoEn) < 12000;
                 const esBorrando = idConfirmandoBorrado === item.id;
                 return (
@@ -447,7 +459,7 @@ export default function HomeScreen() {
                           <TouchableOpacity
                             style={styles.botonEditar}
                             onPress={() => iniciarEdicion(item)}
-                             >
+                          >
                             <Feather name="sliders" size={15} color="#64748B" />
                           </TouchableOpacity>
 
@@ -465,7 +477,6 @@ export default function HomeScreen() {
                   </View>
                 );
               })
-
             )}
             {!cargando && productosFiltrados.length === 0 && <Text style={styles.textoVacio}>No hay productos.</Text>}
           </>
@@ -507,7 +518,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <View style={{ height: 40 }}/>
+        <View style={{ height: 40 }} />
       </Pressable>
     </ScrollView>
   );
@@ -515,7 +526,35 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   contenedor: { paddingHorizontal: 15, backgroundColor: '#F5F7FA' },
-  cajaHeader: { marginTop: 15, marginBottom: 10, backgroundColor: '#FFFFFF', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
+  barraSuperiorAuth: {
+    marginTop: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+  },
+  textoUsuario: {
+    flex: 1,
+    fontSize: 12,
+    color: '#64748B',
+  },
+  botonSalir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  textoSalir: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#DC2626',
+  },
+  cajaHeader: { marginTop: 10, marginBottom: 10, backgroundColor: '#FFFFFF', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
   tituloHeader: { fontSize: 20, fontWeight: 'bold', color: '#1A1C1E', textAlign: 'center' },
   cajaEditarNombre: { width: '100%', gap: 8 },
   inputNombreHeader: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#F8FAFC', color: '#333', fontSize: 15 },
@@ -580,5 +619,4 @@ const styles = StyleSheet.create({
   textoBotonCancelar: { color: '#334155', fontWeight: '600', fontSize: 13 },
   botonEditar: { paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#EFF6FF', borderRadius: 8, borderWidth: 1, borderColor: '#BFDBFE' },
   textoEditar: { fontSize: 14 },
-
- });
+});
