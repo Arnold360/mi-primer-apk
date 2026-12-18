@@ -254,7 +254,7 @@ export default function HomeScreen() {
           setIdConfirmandoDefinitivo(null);
         }}
       >
-      </Pressable>
+      
         
         <View style={styles.cajaHeader}>
           {!editandoNombre ? (
@@ -508,6 +508,7 @@ export default function HomeScreen() {
         )}
 
         <View style={{ height: 40 }}/>
+      </Pressable>
     </ScrollView>
   );
 }
